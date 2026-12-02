@@ -34,10 +34,11 @@ The retrieval side applies the same rule. The document index uses a deterministi
 - **Three search structures.** HNSW (a layered proximity graph), a KD-tree (axis-aligned splits with backtracking), and brute force.
 - **Three metrics.** Cosine, Euclidean, and Manhattan.
 - **A real benchmark.** Every demo vector is used as a query. Latency and recall are measured against brute force at the selected `k`.
+- **A scale benchmark.** A separate script builds 200, 1,000, and 5,000 synthetic 16D vectors, measures build time, query p50/p95, and recall@10 for HNSW, the KD-tree, and brute force.
 - **MongoDB document library.** Twelve seeded passages, each with a 256-dimensional hash embedding. Add or delete a passage and the document index rebuilds.
 - **Extractive RAG.** A question is embedded, matched against the document index, and answered by ranking the retrieved sentences. Retrieval, citations, and timings are real; no language model is called.
 - **Honest labelling.** The interface and the API identify the embedding as `hash-256`. HNSW is labelled approximate, and the KD-tree is exact for Euclidean distance while the benchmark reports measured recall for every metric.
-- **Operational surface.** OpenAPI 3.1, request IDs, structured request logs, and separate limits for search, expensive work, and document writes.
+- **Operational surface.** OpenAPI 3.1, request IDs, structured request logs, separate limits for search, expensive work, and document writes, plus Playwright flows for search, benchmark, ask, and library writes.
 
 ## Tech stack in detail
 
@@ -52,7 +53,7 @@ The retrieval side applies the same rule. The document index uses a deterministi
 | API | Express 4 | REST surface under `/api`, validation, and error handling |
 | Persistence | MongoDB, Mongoose 8 | Demo vectors, documents, and startup seeding |
 | Safety and limits | Zod 4, Helmet, express-rate-limit | Schema checks, headers, rate limits, and the demo operator gate |
-| Testing and delivery | Vitest, Supertest, mongodb-memory-server, Render, Vercel, GitHub Actions | Algorithm/API tests and the deployed split |
+| Testing and delivery | Vitest, Supertest, Playwright, mongodb-memory-server, Render, Vercel, GitHub Actions | 11 algorithm/API tests, 3 browser flows, and the deployed split |
 
 ## Architecture
 
@@ -77,6 +78,7 @@ web/                         React + Vite lab
     components/              VectorField.jsx
     useVectorLab.js          API state and actions
     api.js                   Fetch wrapper with retries and the demo operator header
+    e2e/                     Playwright lab, ask, and library flows
 
 api/                         Express + MongoDB API
   src/
@@ -93,6 +95,9 @@ api/                         Express + MongoDB API
     security.js              Rate limits and operator gate
     openapi.js               OpenAPI 3.1 contract
   test/                      Algorithm and API tests
+  scripts/
+    benchmark-scale.js       Synthetic 200 / 1,000 / 5,000-vector benchmark
+    e2e-server.js            Disposable API for Playwright
 
 engine/                      Original C++ vector database and web UI
 docs/                        Screenshots
@@ -148,10 +153,37 @@ The operator gate uses the `x-demo-admin-token` header. It is a demo control, no
 ## Tests
 
 ```bash
-npm test
+cd api
+npm test                 # 11 algorithm and API tests
+npm run bench:scale      # 200 / 1,000 / 5,000-vector scale benchmark
+
+cd ../web
+npm run test:e2e         # 3 Playwright flows
 ```
 
-The root command runs the API suite through Vitest: four algorithm tests and seven API tests. They cover hash embeddings, KD-tree and HNSW recall, PCA projection, the demo field, all three search algorithms, benchmarking, MongoDB readiness, operator-token gating and payload validation, document add/delete, extractive answers, and invalid input. API tests use `mongodb-memory-server`, so they do not need a local MongoDB.
+The suite runs through Vitest: four algorithm tests and seven API tests. They cover hash embeddings, KD-tree and HNSW recall, PCA projection, the demo field, all three search algorithms, benchmarking, MongoDB readiness, operator-token gating and payload validation, document add/delete, extractive answers, and invalid input. API tests use `mongodb-memory-server`, so they do not need a local MongoDB.
+
+The Playwright suite starts a disposable API and database, then searches a demo vector, runs the in-app benchmark, asks a question and checks the cited sources, and adds/removes a passage from the library.
+
+## Evidence
+
+Scale benchmark, 16D cosine, 10-nearest, 100 queries, M=8, efConstruction=64, efSearch=96. Run `npm run bench:scale` to reproduce it.
+
+| Vectors | HNSW build | HNSW p50 | HNSW recall | KD build | KD p50 | KD recall | Brute p50 |
+|---|---|---|---|---|---|---|---|
+| 200 | 29 ms | 0.148 ms | 0.613 | 1 ms | 0.026 ms | 1.000 | 0.051 ms |
+| 1,000 | 331 ms | 0.800 ms | 0.888 | 3 ms | 0.064 ms | 1.000 | 0.335 ms |
+| 5,000 | 3,198 ms | 1.178 ms | 0.830 | 19 ms | 0.204 ms | 1.000 | 1.850 ms |
+
+The result is deliberately uncomfortable for the usual "HNSW is faster" story. In 16 dimensions the KD-tree is both exact and faster in this benchmark; HNSW pays a build cost and returns approximate results at these settings. HNSW is the more appropriate structure as dimensionality and data size grow, but this repository reports what the measured workload actually shows instead of asserting a winner.
+
+| Claim | Where it is proven |
+|---|---|
+| Search returns the requested neighbours for all three indexes | `api.test.js`, `algorithms.test.js`, and the Lab E2E |
+| Recall is measured against brute force | In-app benchmark and `bench:scale` report recall@k |
+| The document index rebuilds after writes | API test adds and deletes a passage, then checks the library |
+| The answer cites retrieved passages | Ask E2E checks source rows and the extractive answer |
+| The browser flows work end to end | 3 Playwright tests against a disposable API |
 
 ## Deployment
 
@@ -159,7 +191,7 @@ The root command runs the API suite through Vitest: four algorithm tests and sev
 - **API:** Render deploys the `api/` service from `render.yaml` on Node 22, region Singapore, free plan. The health check is `/api/health`, the build is `npm install --omit=dev`, and the start command is `npm start`. The deployed health endpoint is https://vector-search-api-je4n.onrender.com/api/health.
 - **Database:** MongoDB Atlas in the live deployment. Set `MONGODB_URI` and `CORS_ORIGIN` in Render.
 - **Container:** `api/Dockerfile` is a Node 20 Alpine image that exposes port 4300 and runs `node src/index.js`.
-- **CI:** GitHub Actions runs API tests and the web build on pushes to `main` or `master` and on pull requests, using Node 20.
+- **CI:** GitHub Actions runs API tests, the scale benchmark, the web build, and the Playwright E2E job on pushes to `main` or `master` and on pull requests, using Node 20.
 
 ## Limits and notes
 
@@ -167,7 +199,8 @@ The root command runs the API suite through Vitest: four algorithm tests and sev
 - The 16D demo vectors are hand-authored for clustering; they are not learned embeddings.
 - HNSW is approximate. The benchmark reports its recall instead of hiding it.
 - The KD-tree is exact for Euclidean distance. For cosine, the index normalizes vectors and searches that space; the algorithm test requires more than 0.98 recall rather than perfect exactness.
-- The document index lives in one Node process and is rebuilt from MongoDB after changes. It is not persisted as a graph.
+- In the 16D scale benchmark, the KD-tree beats HNSW on both latency and recall. HNSW's advantage appears in higher-dimensional or larger workloads; this repo does not claim a universal winner from 16D data.
+- The document index lives in one Node process and is rebuilt from MongoDB after changes. MongoDB persists the source vectors and documents, not the graph itself. A snapshot or external index is the next scaling step.
 - There is no authentication. This is a public lab with a demo operator gate.
 - No language model is called. The answer is extractive and cites the passages it used.
 - Production use would need persisted indexes, replication, filtered search, and real authentication.

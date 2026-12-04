@@ -1,4 +1,7 @@
 import { performance } from 'node:perf_hooks';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { DemoVector, Document } from './models.js';
 import { distance, METRICS } from './metrics.js';
 import { embedText, tokenize, EMBEDDING_DIMS, EMBEDDING_PROVIDER } from './embedding.js';
@@ -6,6 +9,7 @@ import { project2D } from './projection.js';
 import { HnswIndex } from './algorithms/hnsw.js';
 import { KDTree } from './algorithms/kdtree.js';
 import { bruteSearch } from './algorithms/brute.js';
+import { config } from './config.js';
 
 const ALGORITHMS = ['hnsw', 'kdtree', 'brute'];
 const ALGORITHM_LABELS = { hnsw: 'HNSW', kdtree: 'KD-tree', brute: 'Brute force' };
@@ -27,6 +31,42 @@ const overlap = (left, right) => {
   return count;
 };
 
+const fingerprintVectors = (items) =>
+  createHash('sha256')
+    .update(JSON.stringify(items.map((item) => [item.id, item.vector])))
+    .digest('hex');
+
+const snapshotPath = (name) => path.join(config.snapshotDir, `${name}.json`);
+
+const loadHnswSnapshot = async (file, fingerprint, metric) => {
+  try {
+    const parsed = JSON.parse(await readFile(file, 'utf8'));
+    if (parsed.fingerprint !== fingerprint || parsed.metric !== metric) return null;
+    if (parsed.index?.M !== 8 || parsed.index?.efConstruction !== 64) return null;
+    return HnswIndex.fromJSON(parsed.index);
+  } catch {
+    return null;
+  }
+};
+
+const saveHnswSnapshot = async (file, fingerprint, metric, index) => {
+  try {
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(
+      file,
+      JSON.stringify({
+        version: 1,
+        fingerprint,
+        metric,
+        index: index.toJSON(),
+        savedAt: new Date().toISOString()
+      })
+    );
+  } catch {
+    // A read-only filesystem must not stop search; the graph rebuilds next boot.
+  }
+};
+
 export class SearchEngine {
   constructor() {
     this.demoItems = [];
@@ -36,6 +76,7 @@ export class SearchEngine {
     this.indexes = {};
     this.docIndex = null;
     this.builtAt = null;
+    this.snapshotState = { demo: {}, documents: 'rebuilt' };
   }
 
   async rebuild() {
@@ -51,19 +92,44 @@ export class SearchEngine {
     this.documents = docs;
     this.docById = new Map(docs.map((doc) => [doc._id.toString(), doc]));
 
+    const demoFingerprint = fingerprintVectors(this.demoItems);
+    const docFingerprint = fingerprintVectors(
+      docs.map((doc) => ({ id: doc._id.toString(), vector: doc.embedding }))
+    );
+
     this.indexes = {};
+    this.snapshotState = { demo: {}, documents: 'rebuilt' };
+    const saves = [];
     for (const metric of METRICS) {
-      const hnsw = new HnswIndex({ metric, M: 8, efConstruction: 64 });
-      this.demoItems.forEach((item) => hnsw.insert(item.id, item.vector));
+      const file = snapshotPath(`demo-${metric}`);
+      let hnsw = await loadHnswSnapshot(file, demoFingerprint, metric);
+      if (hnsw) {
+        this.snapshotState.demo[metric] = 'loaded';
+      } else {
+        hnsw = new HnswIndex({ metric, M: 8, efConstruction: 64 });
+        this.demoItems.forEach((item) => hnsw.insert(item.id, item.vector));
+        this.snapshotState.demo[metric] = 'rebuilt';
+        saves.push(saveHnswSnapshot(file, demoFingerprint, metric, hnsw));
+      }
       this.indexes[metric] = {
         hnsw,
         kdtree: new KDTree(this.demoItems, metric)
       };
     }
 
-    this.docIndex = new HnswIndex({ metric: 'cosine', M: 8, efConstruction: 64 });
-    this.documents.forEach((doc) => this.docIndex.insert(doc._id.toString(), doc.embedding));
+    const docFile = snapshotPath('documents-cosine');
+    let docIndex = await loadHnswSnapshot(docFile, docFingerprint, 'cosine');
+    if (docIndex) {
+      this.snapshotState.documents = 'loaded';
+    } else {
+      docIndex = new HnswIndex({ metric: 'cosine', M: 8, efConstruction: 64 });
+      this.documents.forEach((doc) => docIndex.insert(doc._id.toString(), doc.embedding));
+      this.snapshotState.documents = 'rebuilt';
+      saves.push(saveHnswSnapshot(docFile, docFingerprint, 'cosine', docIndex));
+    }
+    this.docIndex = docIndex;
     this.builtAt = new Date();
+    await Promise.all(saves);
     return this;
   }
 
@@ -253,6 +319,7 @@ export class SearchEngine {
         brute: { nodes: this.demoItems.length }
       },
       documentIndex: this.docIndex?.stats || null,
+      snapshotState: this.snapshotState,
       builtAt: this.builtAt
     };
   }

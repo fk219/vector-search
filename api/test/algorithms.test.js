@@ -55,6 +55,19 @@ describe('vector algorithms', () => {
     expect(hnsw.stats.links).toBeGreaterThan(0);
   });
 
+  it('round-trips an HNSW graph through a snapshot', () => {
+    const k = 5;
+    const hnsw = new HnswIndex({ metric: 'cosine', M: 8, efConstruction: 64, random: seededRandom() });
+    items.forEach((item) => hnsw.insert(item.id, item.vector));
+    const expected = items.map((item) => hnsw.search(item.vector, k, 96).map((r) => r.id));
+
+    const restored = HnswIndex.fromJSON(JSON.parse(JSON.stringify(hnsw.toJSON())));
+    expect(restored.stats.nodes).toBe(hnsw.stats.nodes);
+    expect(restored.stats.links).toBe(hnsw.stats.links);
+    const actual = items.map((item) => restored.search(item.vector, k, 96).map((r) => r.id));
+    expect(actual).toEqual(expected);
+  });
+
   it('projects demo vectors into a bounded 2D field', () => {
     const points = project2D(items.map((item) => item.vector));
     expect(points).toHaveLength(items.length);

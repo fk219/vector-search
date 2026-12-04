@@ -138,4 +138,46 @@ export class HnswIndex {
       efConstruction: this.efConstruction
     };
   }
+
+  toJSON() {
+    return {
+      version: 1,
+      metric: this.metric,
+      M: this.M,
+      efConstruction: this.efConstruction,
+      entryId: this.entry?.id ?? null,
+      maxLevel: this.maxLevel,
+      nodes: Array.from(this.nodes.values()).map((node) => ({
+        id: node.id,
+        vector: node.vector,
+        level: node.level,
+        neighbors: node.neighbors
+      }))
+    };
+  }
+
+  static fromJSON(snapshot) {
+    if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.nodes)) {
+      throw new Error('Unsupported HNSW snapshot');
+    }
+
+    const index = new HnswIndex({
+      metric: snapshot.metric,
+      M: snapshot.M,
+      efConstruction: snapshot.efConstruction
+    });
+
+    for (const node of snapshot.nodes) {
+      index.nodes.set(node.id, {
+        id: node.id,
+        vector: node.vector,
+        level: node.level,
+        neighbors: node.neighbors
+      });
+    }
+
+    index.entry = snapshot.entryId ? index.nodes.get(snapshot.entryId) ?? null : null;
+    index.maxLevel = Number.isInteger(snapshot.maxLevel) ? snapshot.maxLevel : -1;
+    return index;
+  }
 }

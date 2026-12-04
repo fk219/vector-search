@@ -3,9 +3,12 @@ import { HnswIndex } from '../src/algorithms/hnsw.js';
 import { KDTree } from '../src/algorithms/kdtree.js';
 import { bruteSearch } from '../src/algorithms/brute.js';
 
-const SIZES = [200, 1000, 5000];
+const SIZES = (process.env.BENCH_SIZES || '200,1000,5000,100000')
+  .split(',')
+  .map((value) => Number(value.trim()))
+  .filter((value) => Number.isFinite(value) && value > 0);
 const DIMS = 16;
-const QUERIES = 100;
+const QUERIES = Math.max(10, Number(process.env.BENCH_QUERIES || 100));
 const K = 10;
 const METRIC = 'cosine';
 

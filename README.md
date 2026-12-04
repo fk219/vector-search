@@ -53,7 +53,7 @@ The retrieval side applies the same rule. The document index uses a deterministi
 | API | Express 4 | REST surface under `/api`, validation, and error handling |
 | Persistence | MongoDB, Mongoose 8 | Demo vectors, documents, and startup seeding |
 | Safety and limits | Zod 4, Helmet, express-rate-limit | Schema checks, headers, rate limits, and the demo operator gate |
-| Testing and delivery | Vitest, Supertest, Playwright, mongodb-memory-server, Render, Vercel, GitHub Actions | 11 algorithm/API tests, 3 browser flows, and the deployed split |
+| Testing and delivery | Vitest, Supertest, Playwright, mongodb-memory-server, Render, Vercel, GitHub Actions | 12 algorithm/API tests, 3 browser flows, and the deployed split |
 
 ## Architecture
 
@@ -154,7 +154,7 @@ The operator gate uses the `x-demo-admin-token` header. It is a demo control, no
 
 ```bash
 cd api
-npm test                 # 11 algorithm and API tests
+npm test                 # 12 algorithm and API tests
 npm run bench:scale      # 200 / 1,000 / 5,000-vector scale benchmark
 
 cd ../web
@@ -167,21 +167,29 @@ The Playwright suite starts a disposable API and database, then searches a demo 
 
 ## Evidence
 
-Scale benchmark, 16D cosine, 10-nearest, 100 queries, M=8, efConstruction=64, efSearch=96. Run `npm run bench:scale` to reproduce it.
+Scale benchmark, 16D cosine, 10-nearest, 50–100 queries, M=8, efConstruction=64, efSearch=96. Run `npm run bench:scale` to reproduce it.
 
 | Vectors | HNSW build | HNSW p50 | HNSW recall | KD build | KD p50 | KD recall | Brute p50 |
 |---|---|---|---|---|---|---|---|
 | 200 | 29 ms | 0.148 ms | 0.613 | 1 ms | 0.026 ms | 1.000 | 0.051 ms |
 | 1,000 | 331 ms | 0.800 ms | 0.888 | 3 ms | 0.064 ms | 1.000 | 0.335 ms |
 | 5,000 | 3,198 ms | 1.178 ms | 0.830 | 19 ms | 0.204 ms | 1.000 | 1.850 ms |
+| **100,000** | **118,957 ms** | **1.535 ms** | **0.746** | **1,223 ms** | **11.365 ms** | **1.000** | **52.231 ms** |
 
-The result is deliberately uncomfortable for the usual "HNSW is faster" story. In 16 dimensions the KD-tree is both exact and faster in this benchmark; HNSW pays a build cost and returns approximate results at these settings. HNSW is the more appropriate structure as dimensionality and data size grow, but this repository reports what the measured workload actually shows instead of asserting a winner.
+The 100,000-vector run used 50 queries, a 4 GB heap, and the same M/ef settings. HNSW build is the expensive part; once built, it answers in 1.5 ms at p50 and 2.1 ms at p95. The KD-tree remains exact but is slower, and brute force is the slowest. The 16D field is still a small-dimensional workload, so this does not claim HNSW wins at every scale.
+
+The result is deliberately uncomfortable for the usual "HNSW is faster" story at small sizes. In 16 dimensions the KD-tree is both exact and faster for the small demo; HNSW pays a build cost and returns approximate results. HNSW is the more appropriate structure as data size grows, and the 100k row shows the trade-off measured rather than assumed.
+
+### Index snapshots
+
+The document and demo HNSW graphs are serialized to `data/index-snapshots/` after a build. On boot, the engine loads a snapshot when its dataset fingerprint and graph settings match; otherwise it rebuilds and writes a new one. This removes the repeated graph construction from ordinary restarts while keeping a changed dataset from serving a stale graph.
 
 | Claim | Where it is proven |
 |---|---|
 | Search returns the requested neighbours for all three indexes | `api.test.js`, `algorithms.test.js`, and the Lab E2E |
 | Recall is measured against brute force | In-app benchmark and `bench:scale` report recall@k |
 | The document index rebuilds after writes | API test adds and deletes a passage, then checks the library |
+| The HNSW graph survives a process restart without a rebuild | `HnswIndex.toJSON`/`fromJSON` round-trip test and the boot-time snapshot loader |
 | The answer cites retrieved passages | Ask E2E checks source rows and the extractive answer |
 | The browser flows work end to end | 3 Playwright tests against a disposable API |
 

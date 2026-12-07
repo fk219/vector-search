@@ -10,6 +10,14 @@ VectorSearch is a browser lab for nearest-neighbour search and retrieval. It com
 
 Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+## Review this project
+
+- [Case study](docs/case-study.md): the comparison-as-product design, honest labelling, and trade-offs.
+- [Architecture](docs/architecture.svg): lab, three indexes, hash-256 embeddings, benchmark, and operator gate.
+- [90-second walkthrough](docs/walkthrough.md): the exact lab path and what to say.
+- [Security and performance pass](docs/security-performance.md): operator gating, rate limits, rebuild semantics, and the scale benchmark.
+- [CI](https://github.com/fk219/vector-search/actions/workflows/ci.yml): 12 algorithm/API tests plus 3 Playwright flows.
+
 **Live:** https://vectorsearch.furqankhan.dev · **Source:** https://github.com/fk219/vector-search · **Case study:** https://furqankhan.dev
 
 ## What it is

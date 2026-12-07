@@ -1,0 +1,13 @@
+flowchart LR
+  W[React lab<br/>Vercel] -->|/api| API[Express API]
+  API --> ENG[SearchEngine singleton<br/>rebuilt on boot + writes]
+  ENG --> H[HNSW per metric<br/>approximate]
+  ENG --> K[KD-tree per metric<br/>exact Euclidean]
+  ENG --> BF[Brute force<br/>ground truth]
+  ENG --> D[Document HNSW<br/>hash-256 embeddings]
+  W -->|PCA 16D to 2D| F[Vector field]
+  API --> BM[Benchmark<br/>every vector as a query<br/>recall vs brute force]
+  API --> ASK[Extractive RAG<br/>rank sentences, cite passages]
+  API --> OP[Operator gate<br/>document writes]
+  ENG --> DB[(MongoDB<br/>demo vectors + documents)]
+  API --> H[/health + ready/]

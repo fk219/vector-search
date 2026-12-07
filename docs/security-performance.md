@@ -55,3 +55,7 @@ The free-tier API sleeps; the first request after idle may take a moment. Warm t
 npm test
 npm run build
 ```
+
+## Live LCP check
+
+Measured on the live site at 1440x900, warm: LCP 1.85 s - inside the 2.5 s threshold.

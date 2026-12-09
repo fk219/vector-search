@@ -1,0 +1,1 @@
+﻿VectorSearch: three vector indexes on the same vectors - HNSW approximate, KD-tree exact, brute force as ground truth. Recall is measured against brute force and published, the ask box answers extractively with cited passages, and every number comes from the running API. The trade-off, on the record.

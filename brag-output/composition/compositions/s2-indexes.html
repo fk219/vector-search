@@ -1,0 +1,128 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f3f0e8;
+      background-image:
+        radial-gradient(circle at 82% -12%, rgba(45, 75, 255, 0.08), transparent 34rem),
+        linear-gradient(rgba(21, 21, 21, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21, 21, 21, 0.03) 1px, transparent 1px);
+      background-size: auto, 48px 48px, 48px 48px;
+      font-family: "Inter", sans-serif;
+      color: #151515;
+      overflow: hidden;
+    }
+    .s2-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(21, 21, 21, 0.55);
+    }
+    .s2-cards {
+      position: absolute;
+      left: 120px;
+      top: 260px;
+      width: 1680px;
+      display: flex;
+      gap: 40px;
+    }
+    .s2-card {
+      flex: 1;
+      background: #fbf9f4;
+      border: 1px solid rgba(21, 21, 21, 0.14);
+      border-top: 6px solid;
+      border-radius: 14px;
+      padding: 44px 46px;
+      opacity: 0;
+    }
+    .s2-card--hnsw { border-top-color: #9b7bff; }
+    .s2-card--kd { border-top-color: #2d4bff; }
+    .s2-card--bf { border-top-color: #ff5a3c; }
+    .s2-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 52px;
+      font-weight: 500;
+      color: #151515;
+    }
+    .s2-tag {
+      display: inline-block;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-top: 18px;
+      padding: 8px 18px;
+      border-radius: 6px;
+    }
+    .s2-tag--hnsw { background: rgba(155, 123, 255, 0.14); color: #5b3fd9; }
+    .s2-tag--kd { background: rgba(45, 75, 255, 0.12); color: #2d4bff; }
+    .s2-tag--bf { background: rgba(255, 90, 60, 0.14); color: #d9401f; }
+    .s2-desc {
+      font-size: 25px;
+      color: #6e6a60;
+      margin-top: 22px;
+      line-height: 1.55;
+    }
+    .s2-sub {
+      position: absolute;
+      left: 120px;
+      top: 810px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 25px;
+      color: #6e6a60;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-kicker-clip" class="clip" data-start="0.05" data-duration="4.95" data-track-index="1">
+      <p id="s2-kicker" class="s2-kicker">Same vectors · Same metric · Three answers</p>
+    </div>
+
+    <div id="s2-cards-clip" class="clip" data-start="0.2" data-duration="4.8" data-track-index="2">
+      <div id="s2-cards" class="s2-cards">
+        <div id="s2-c1" class="s2-card s2-card--hnsw">
+          <p class="s2-name">HNSW</p>
+          <span class="s2-tag s2-tag--hnsw">APPROXIMATE</span>
+          <p class="s2-desc">fast graph walks — good neighbors, no guarantee</p>
+        </div>
+        <div id="s2-c2" class="s2-card s2-card--kd">
+          <p class="s2-name">KD-tree</p>
+          <span class="s2-tag s2-tag--kd">EXACT · EUCLIDEAN</span>
+          <p class="s2-desc">exact splits in low dimensions</p>
+        </div>
+        <div id="s2-c3" class="s2-card s2-card--bf">
+          <p class="s2-name">Brute force</p>
+          <span class="s2-tag s2-tag--bf">GROUND TRUTH</span>
+          <p class="s2-desc">every distance, every time</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-sub-clip" class="clip" data-start="3.4" data-duration="1.6" data-track-index="3">
+      <p id="s2-sub" class="s2-sub">cosine · euclidean · manhattan — all three, per metric</p>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s2-t1" data-start="0.85" data-duration="0.06" data-track-index="8" data-volume="0.5" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s2-t2" data-start="1.7" data-duration="0.06" data-track-index="8" data-volume="0.5" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s2-t3" data-start="2.55" data-duration="0.06" data-track-index="8" data-volume="0.5" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s2-c1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.85);
+    tl.fromTo("#s2-c2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 1.7);
+    tl.fromTo("#s2-c3", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 2.55);
+    tl.fromTo("#s2-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.4);
+    tl.to(["#s2-kicker-clip", "#s2-cards-clip", "#s2-sub-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.65);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "historyId": "d84302e5-e799-4999-80c2-5241709df052",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/footage/02-mid.png": {
+      "hash": "637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\63\\637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde"
+    },
+    "assets/footage/03-deep.png": {
+      "hash": "637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\63\\637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde"
+    },
+    "assets/footage/04-end.png": {
+      "hash": "637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\63\\637ea8325f8d898e4b2c9945a5e20f0d3d212639b34ca85f23fde0b88c68efde"
+    },
+    "assets/footage/demo.mp4": {
+      "hash": "e075a80efac125c4f4a35baec5d98bfc6d19998a9e2199448bc293c943120734",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\e0\\e075a80efac125c4f4a35baec5d98bfc6d19998a9e2199448bc293c943120734"
+    },
+    "assets/sfx/land.ogg": {
+      "hash": "8a5c85c0009cfd985634e8fdb4e0350690be5d85fd49f43a90b35c7de0bef7c0",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\8a\\8a5c85c0009cfd985634e8fdb4e0350690be5d85fd49f43a90b35c7de0bef7c0"
+    },
+    "assets/voiceover.wav": {
+      "hash": "3770d510f54a060fd7860685be65bc619c99b0de3fb51b1664bdd4ed32c2fd6f",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\37\\3770d510f54a060fd7860685be65bc619c99b0de3fb51b1664bdd4ed32c2fd6f"
+    },
+    "compositions/s1-hero.html": {
+      "hash": "91af6e899506dc0161ab2a2061c543dae91eb10f8a353476a8d1100eb94fb538",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\91\\91af6e899506dc0161ab2a2061c543dae91eb10f8a353476a8d1100eb94fb538"
+    },
+    "compositions/s2-demo.html": {
+      "hash": "58ed671a7620251967199532db878f0173066948fab7b9668f4d777b92f815bc",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\58\\58ed671a7620251967199532db878f0173066948fab7b9668f4d777b92f815bc"
+    },
+    "compositions/s3-inter.html": {
+      "hash": "c9ca45ac4e0a18ea0630a1c888395d603cc0b051f4a064fef7cda003432c8187",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\c9\\c9ca45ac4e0a18ea0630a1c888395d603cc0b051f4a064fef7cda003432c8187"
+    },
+    "compositions/s4-mid.html": {
+      "hash": "5f0945346db0785eba1d29f1ebe3b30aa679f3c27be5c74ef5845aefce5044d6",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\5f\\5f0945346db0785eba1d29f1ebe3b30aa679f3c27be5c74ef5845aefce5044d6"
+    },
+    "compositions/s5-deep.html": {
+      "hash": "c79b9dbab68b2e80e977984bc3643bef0efa99bd94c93df2a6dc3f161a9f12f1",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\c7\\c79b9dbab68b2e80e977984bc3643bef0efa99bd94c93df2a6dc3f161a9f12f1"
+    },
+    "compositions/s6-outro.html": {
+      "hash": "78f6e1e26497c7856a6f3a487bd8978dbccb3b2b8a666231f3e8924a04cfa840",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\78\\78f6e1e26497c7856a6f3a487bd8978dbccb3b2b8a666231f3e8924a04cfa840"
+    },
+    "index.html": {
+      "hash": "a8044927de9edb8f9e15321010cd072a933b1b762c3e234cb2163b157c525a20",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\a8\\a8044927de9edb8f9e15321010cd072a933b1b762c3e234cb2163b157c525a20"
+    },
+    "assets/footage/01-hero.png": {
+      "hash": "fd8b0b8c1fe112838aae96f367b23e6f3b0f6527b2f3cab8cb8742e323248b95",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\fd\\fd8b0b8c1fe112838aae96f367b23e6f3b0f6527b2f3cab8cb8742e323248b95"
+    },
+    "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\HP\\.cache\\hyperframes\\history\\d84302e5-e799-4999-80c2-5241709df052\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "871a5fa9-5cef-497e-a402-831c7c346ec0"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "871a5fa9-5cef-497e-a402-831c7c346ec0",
+        "scope": "project",
+        "report": "E:\\FKodeLabs\\Portfolio Projects\\VectorSearch\\brag-output\\composition-v3\\.hyperframes\\artifacts\\checks\\871a5fa9-5cef-497e-a402-831c7c346ec0.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796922719812,
+        "contentHash": "8a554fe2b01882d97826f6cd957e97dc255125f10df9bf06466ea271735fc3a9",
+        "revision": null,
+        "inputFingerprint": "fda627f3164f85abe68164b6724dcf6454102dacd57b9cc28c5cd2c4e1857c46",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "76f1ae80-c841-4692-8e38-ecb9701dac62",
+      "completedAt": 1796923620930,
+      "output": "E:\\FKodeLabs\\Portfolio Projects\\VectorSearch\\brag-output\\brag-v3.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
